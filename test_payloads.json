@@ -1,0 +1,46 @@
+{
+  "_readme": "Replace <WEBHOOK_TOKEN> with the WEBHOOK_TOKEN script property and <LEAD_ID> with a real Lead_ID from Clean_Leads (status DISPATCHED or ESCALATED). Synthetic data only.",
+  "cases": [
+    {
+      "name": "valid partner reply",
+      "expect_code": "OK",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100001", "lead_id": "<LEAD_ID>", "event": "partner_reply", "note": "Interested, please share details" }
+    },
+    {
+      "name": "same event_id replayed",
+      "expect_code": "DUPLICATE_EVENT",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100001", "lead_id": "<LEAD_ID>", "event": "partner_reply" }
+    },
+    {
+      "name": "meeting booked after reply (no-op)",
+      "expect_code": "NOOP",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100002", "lead_id": "<LEAD_ID>", "event": "meeting_booked" }
+    },
+    {
+      "name": "bounce after reply (terminal state)",
+      "expect_code": "INVALID_TRANSITION",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100003", "lead_id": "<LEAD_ID>", "event": "bounce" }
+    },
+    {
+      "name": "wrong token",
+      "expect_code": "UNAUTHORIZED",
+      "body": { "token": "wrong", "event_id": "evt-100004", "lead_id": "<LEAD_ID>", "event": "partner_reply" }
+    },
+    {
+      "name": "unknown event type",
+      "expect_code": "VALIDATION_FAILED",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100005", "lead_id": "<LEAD_ID>", "event": "launch_rocket" }
+    },
+    {
+      "name": "lead does not exist",
+      "expect_code": "NOT_FOUND",
+      "body": { "token": "<WEBHOOK_TOKEN>", "event_id": "evt-100006", "lead_id": "L-NOSUCH0001", "event": "partner_reply" }
+    },
+    {
+      "name": "malformed JSON (send raw text)",
+      "expect_code": "BAD_JSON",
+      "raw": "{not json"
+    }
+  ],
+  "curl_example": "curl -L -X POST \"<WEB_APP_URL>\" -H \"Content-Type: application/json\" -d '{\"token\":\"<WEBHOOK_TOKEN>\",\"event_id\":\"evt-100001\",\"lead_id\":\"<LEAD_ID>\",\"event\":\"partner_reply\"}'"
+}
